@@ -52,7 +52,7 @@ export function InstitutionScreen({ id }: { id: string }) {
 
   return (
     <main aria-label="기관 상세" className="space-y-6 py-6 min-[1280px]:py-10">
-      <TopBar title={institution?.name ?? "기관 상세"} backHref="/home" />
+      <TopBar title={institution?.name ?? "기관 상세"} titleAs="h1" backHref="/home" />
       {state.status === "loading" && <Loading />}
       {state.status === "error" && (
         <ErrorState message="기관 정보를 불러오지 못했어요." onRetry={() => {
@@ -89,7 +89,7 @@ export function InstitutionScreen({ id }: { id: string }) {
                         </li>
                       ))}
                     </ul>
-                    <Link href="/home" className="text-sm font-semibold underline underline-offset-4">홈에서 할 일 확인하기</Link>
+                    <Link href="/home" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">홈에서 할 일 확인하기</Link>
                   </>
                 )}
               </Card>
