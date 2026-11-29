@@ -4,10 +4,12 @@ import type { ReactNode } from "react";
 // <TopBar title="기관 상세" backHref="/documents" right={<Link href="/me">내 정보</Link>} />
 export function TopBar({
   title,
+  titleAs: Title = "p",
   backHref,
   right,
 }: {
   title: string;
+  titleAs?: "p" | "h1";
   backHref?: string;
   right?: ReactNode;
 }) {
@@ -21,7 +23,7 @@ export function TopBar({
             </svg>
           </Link>
         )}
-        <p className="text-[22px] font-bold wrap-anywhere">{title}</p>
+        <Title className="break-keep font-serif text-2xl leading-[1.4] font-bold wrap-anywhere">{title}</Title>
       </div>
       {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
     </header>
