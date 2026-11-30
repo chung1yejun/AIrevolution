@@ -19,6 +19,28 @@ export async function POST(request: Request) {
   }
   const taskIds = [...new Set<string>(body.taskIds.map((id: string) => id.toLowerCase()))];
   const db = await createClient();
+  if (body.requestId !== undefined && !isId(body.requestId)) {
+    return fail(400, "BAD_INPUT", "신청 번호를 확인해 주세요.");
+  }
+  const id = body.requestId ?? crypto.randomUUID();
+  const ownerId = user.id;
+  async function findPrevious() {
+    const { data, error } = await db.from("delegations")
+      .select("id, agent_id, task_ids, status, created_at")
+      .eq("user_id", ownerId).eq("id", id).maybeSingle();
+    if (error) return fail(500, "SERVER_ERROR", "이전 신청을 확인하지 못했어요.");
+    if (!data) return null;
+    const savedTasks = new Set<string>(data.task_ids);
+    if (data.agent_id !== body.agentId.toLowerCase() || savedTasks.size !== taskIds.length ||
+        !taskIds.every(task => savedTasks.has(task))) {
+      return fail(400, "BAD_INPUT", "신청 번호와 선택 내용이 일치하지 않아요.");
+    }
+    return ok<DelegationResponse>({ id: data.id, status: data.status, createdAt: data.created_at });
+  }
+  if (body.requestId) {
+    const previous = await findPrevious();
+    if (previous) return previous;
+  }
   const [agent, tasks] = await Promise.all([
     db.from("agents").select("id").eq("id", body.agentId).maybeSingle(),
     db.from("user_tasks").select("id").eq("user_id", user.id).eq("done", false).in("id", taskIds),
@@ -29,8 +51,13 @@ export async function POST(request: Request) {
   }
 
   const { data, error } = await db.from("delegations").insert({
-    id: crypto.randomUUID(), user_id: user.id, agent_id: agent.data.id, task_ids: taskIds,
+    id, user_id: user.id, agent_id: agent.data.id, task_ids: taskIds,
   }).select("id, status, created_at").single();
+  if (error?.code === "23505" && body.requestId) {
+    const previous = await findPrevious();
+    if (previous) return previous;
+    return fail(400, "BAD_INPUT", "사용할 수 없는 신청 번호예요.");
+  }
   if (error) return fail(500, "SERVER_ERROR", "신청을 저장하지 못했어요.");
   return ok<DelegationResponse>({ id: data.id, status: data.status, createdAt: data.created_at });
 }
