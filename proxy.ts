@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
-const publicPaths = new Set(["/", "/about", "/partner", "/auth/callback", "/dev-ui"]);
+const publicPaths = new Set(["/", "/about", "/partner", "/auth/callback"]);
 const cacheHeaders = ["cache-control", "expires", "pragma"];
 
 export async function proxy(request: NextRequest) {
