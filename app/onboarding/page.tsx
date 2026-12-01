@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/ui";
 import OnboardingFlow from "./OnboardingFlow";
 
-/** 홈의 '답변 수정'으로 들어오면(?edit=1) 기존 답을 채워서 보여줘요. */
+/** 저장된 답이 있으면 채워서 보여줘요. ?edit=1(홈의 '답변 수정')은 중간 답 저장 칸을 따로 써요. */
 async function Flow({ searchParams }: Pick<PageProps<"/onboarding">, "searchParams">) {
   const { edit } = await searchParams;
   return <OnboardingFlow edit={edit === "1"} />;

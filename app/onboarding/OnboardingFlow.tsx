@@ -28,8 +28,8 @@ export default function OnboardingFlow({ edit = false }: { edit?: boolean }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  // 답변 수정이면 기존 답을 불러오는 동안 기다려요.
-  const [prefill, setPrefill] = useState<"loading" | "error" | "ready">(edit ? "loading" : "ready");
+  // 저장된 답이 있는지 확인하는 동안 기다려요. 주소창·뒤로가기로 들어와도 기존 답을 덮어쓰지 않게 해요.
+  const [prefill, setPrefill] = useState<"loading" | "error" | "ready">("loading");
 
   const loadPrefill = useCallback(async () => {
     setPrefill("loading");
@@ -60,11 +60,7 @@ export default function OnboardingFlow({ edit = false }: { edit?: boolean }) {
       return;
     }
     setStep(1);
-    if (!edit) {
-      setAnswers({});
-      return;
-    }
-    // 답변 수정이면 기존 답을 불러와요.
+    // ?edit=1이 없어도 저장된 답이 있으면 채워서 보여줘요. 답이 없으면 빈 질문이에요.
     void loadPrefill();
   }, [edit, loadPrefill]);
 
