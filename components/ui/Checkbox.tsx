@@ -8,7 +8,7 @@ type CheckboxProps = Omit<ComponentPropsWithoutRef<"input">, "type" | "children"
 
 export function Checkbox({ label, className = "", disabled, ...props }: CheckboxProps) {
   return (
-    <label className={`flex min-h-11 w-fit max-w-full items-center gap-3 py-2 has-disabled:opacity-60 ${className}`}>
+    <label className={`flex min-h-11 w-fit min-w-11 max-w-full items-center gap-3 py-2 has-disabled:opacity-60 ${className}`}>
       <input
         {...props}
         type="checkbox"

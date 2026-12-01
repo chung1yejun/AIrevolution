@@ -43,7 +43,7 @@ function DocumentCard({
               {usedBy.slice(0, 3).join(" · ")}
               {usedBy.length > 3 && (
                 <details className="mt-1">
-                  <summary className="cursor-pointer py-2 underline underline-offset-4">
+                  <summary className="min-h-11 cursor-pointer py-3 underline underline-offset-4">
                     기관 {usedBy.length - 3}곳 더 보기
                   </summary>
                   <p>{usedBy.slice(3).join(" · ")}</p>
@@ -54,14 +54,16 @@ function DocumentCard({
         )}
       </dl>
       <div className="border-t border-[var(--namgim-muted)] pt-2">
-        <Checkbox
-          label="발급했어요"
-          aria-label={`${name} 발급 체크`}
-          checked={checked}
-          disabled={saving}
-          onChange={(event) => onCheck(event.currentTarget.checked)}
-        />
-        {saving && <p role="status" className="text-sm">저장하는 중이에요.</p>}
+        <div className="flex flex-wrap items-center gap-x-3">
+          <Checkbox
+            label="발급했어요"
+            aria-label={`${name} 발급 체크`}
+            checked={checked}
+            disabled={saving}
+            onChange={(event) => onCheck(event.currentTarget.checked)}
+          />
+          <p role="status" className="text-sm">{saving && "저장하는 중이에요."}</p>
+        </div>
         {failedValue !== undefined && (
           <div className="space-y-2 text-sm">
             <p role="alert">발급 체크를 저장하지 못했어요.</p>
@@ -143,12 +145,13 @@ export function DocumentsScreen() {
 
   const documents = list.status === "ready" ? list.documents : [];
   const checked = documents.filter((document) => document.checked).length;
+  const progress = documents.length === 0 ? 0 : checked / documents.length * 100;
 
   return (
     <main className="space-y-6 py-6 min-[1280px]:py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">준비 서류</h1>
+          <h1 className="break-keep font-serif text-2xl leading-[1.4] font-bold">준비 서류</h1>
           <p className="text-[var(--namgim-muted)] break-keep">필요한 서류와 발급 여부를 한곳에서 확인해요.</p>
         </div>
         <Button variant="secondary" className="min-[1280px]:w-auto" disabled={saving.size > 0} onClick={() => {
@@ -170,9 +173,14 @@ export function DocumentsScreen() {
 
       {list.status === "ready" && (
         <>
-          <div className="space-y-3 rounded-2xl bg-[var(--namgim-secondary)] p-5">
+          <div className="space-y-3 rounded-2xl bg-[var(--namgim-secondary)] p-5 tabular-nums">
             <p className="text-lg font-semibold">서류 {documents.length}종 중 {checked}종 준비</p>
-            {documents.length > 0 && <ProgressBar value={checked / documents.length * 100} label={`${checked}/${documents.length} 완료`} />}
+            <ProgressBar
+              value={progress}
+              label={`${checked}/${documents.length} 완료`}
+              trackClassName="bg-bg! outline outline-text-sub/40"
+              fillClassName="motion-safe:transition-[width] motion-safe:duration-250 motion-safe:ease-out"
+            />
           </div>
           {documents.length === 0 ? (
             <Card className="space-y-4">

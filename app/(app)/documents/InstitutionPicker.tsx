@@ -66,7 +66,7 @@ export function InstitutionPicker({
     <main className="space-y-6 py-6 min-[1280px]:py-10">
       <header className="space-y-2">
         <Button variant="ghost" className="w-auto px-0" onClick={onBack} disabled={submitting}>← 준비 서류로 돌아가기</Button>
-        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">기관 직접 추가</h1>
+        <h1 className="break-keep font-serif text-2xl leading-[1.4] font-bold">기관 직접 추가</h1>
         <p className="text-[var(--namgim-muted)]">확인할 기관을 여러 곳 골라 할 일에 추가해요.</p>
       </header>
       {list.status === "loading" && <Loading />}
