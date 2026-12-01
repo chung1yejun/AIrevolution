@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Checkbox, EmptyState, ErrorState, Loading, Tag } from "@/components/ui";
 import type { AgentsResponse, DelegationResponse, DelegationsResponse, HomeResponse, Task } from "@/lib/types";
@@ -41,6 +41,7 @@ export default function DelegatePage() {
   const [taskIds, setTaskIds] = useState<string[]>([]);
   const [agentId, setAgentId] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const pendingRequest = useRef<{ selection: string; id: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [submitError, setSubmitError] = useState("");
@@ -62,13 +63,18 @@ export default function DelegatePage() {
     setSubmitError("");
     setNotice("");
     try {
+      const selection = JSON.stringify([agentId, [...taskIds].sort()]);
+      if (pendingRequest.current?.selection !== selection) {
+        pendingRequest.current = { selection, id: crypto.randomUUID() };
+      }
       const result = await api<DelegationResponse>("/api/delegations", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agentId, taskIds, agreed }),
+        body: JSON.stringify({ agentId, taskIds, agreed, requestId: pendingRequest.current.id }),
       });
       const titles = new Map(data.tasks.map(task => [task.id, task.title]));
       const entry = { ...result, agentName: agent.name, tasks: taskIds.map(id => titles.get(id)!) };
       setData({ ...data, history: [entry, ...data.history] });
+      pendingRequest.current = null;
       setTaskIds([]);
       setAgentId("");
       setAgreed(false);

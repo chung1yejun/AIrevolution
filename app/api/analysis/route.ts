@@ -30,7 +30,7 @@ async function analyze(
   if (!process.env.ANTHROPIC_API_KEY?.trim()) return fallback("no_key", remaining);
   if (!process.env.ANTHROPIC_MODEL?.trim()) return fallback("error", remaining);
 
-  const reservedRemaining = await reserveUsage(client, userId, day, used);
+  const reservedRemaining = await reserveUsage(client);
   if (reservedRemaining === null) return fallback("limit", 0);
 
   const signal = AbortSignal.timeout(timeoutMs);
