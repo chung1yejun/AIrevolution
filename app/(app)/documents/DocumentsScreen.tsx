@@ -173,15 +173,18 @@ export function DocumentsScreen() {
 
       {list.status === "ready" && (
         <>
-          <div className="space-y-3 rounded-2xl bg-[var(--namgim-secondary)] p-5 tabular-nums">
-            <p className="text-lg font-semibold">서류 {documents.length}종 중 {checked}종 준비</p>
-            <ProgressBar
-              value={progress}
-              label={`${checked}/${documents.length} 완료`}
-              trackClassName="bg-bg! outline outline-text-sub/40"
-              fillClassName="motion-safe:transition-[width] motion-safe:duration-250 motion-safe:ease-out"
-            />
-          </div>
+          {/* 서류가 없으면 합계 줄 없이 빈 상태 안내만 보여줘요 (Q-06). */}
+          {documents.length > 0 && (
+            <div className="space-y-3 rounded-2xl bg-[var(--namgim-secondary)] p-5 tabular-nums">
+              <p className="text-lg font-semibold">서류 {documents.length}종 중 {checked}종 준비</p>
+              <ProgressBar
+                value={progress}
+                label={`${checked}/${documents.length} 완료`}
+                trackClassName="bg-bg! outline outline-text-sub/40"
+                fillClassName="motion-safe:transition-[width] motion-safe:duration-250 motion-safe:ease-out"
+              />
+            </div>
+          )}
           {documents.length === 0 ? (
             <Card className="space-y-4">
               <div className="space-y-1">
