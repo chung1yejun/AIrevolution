@@ -1,9 +1,13 @@
+import { notFound } from "next/navigation";
 import { Button, Card, Checkbox, Chrysanthemum, Input, ProgressBar, Select, Tag } from "@/components/ui";
 import styles from "@/components/ui/theme";
 import { LayoutExamples } from "./LayoutExamples";
 import { PdfExamples } from "./PdfExamples";
 
 export default function DevUiPage() {
+  // 부품 확인용 화면이라 내 컴퓨터(npm run dev)에서만 열려요. 운영·미리보기 주소에서는 404예요 (Q-04).
+  if (process.env.NODE_ENV === "production") notFound();
+
   return (
     <main className={`${styles.theme} ${styles.preview}`}>
       <div className={styles.previewInner}>
