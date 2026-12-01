@@ -122,7 +122,7 @@ export default function DelegatePage() {
                   ))}
                 </fieldset>
                 <div>
-                  <p>샘플 서비스로 실제 신청이 접수되지 않아요. 실제 위임은 행정사와 직접 계약해야 해요.</p>
+                  <p>샘플 서비스로 실제 신청이 접수되지 않아요. 남김은 행정사를 배정하지 않아요. 실제 위임계약은 선택한 행정사와 직접 맺고, 보수도 행정사에게 직접 지급해요.</p>
                   <Checkbox label="안내를 확인했어요" checked={agreed} onChange={event => setAgreed(event.target.checked)} />
                 </div>
                 <Button type="submit" loading={saving} disabled={!agreed || !agentId || !taskIds.length}>신청하기</Button>
