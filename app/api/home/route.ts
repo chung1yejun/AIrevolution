@@ -32,16 +32,7 @@ export const GET = withApiErrors(async () => {
 
   if (answerError) return fail(500, "SERVER_ERROR", "답변을 불러오지 못했어요.");
 
-  if (!answer) {
-    return ok<HomeResponse>({
-      hasAnswers: false,
-      answers: null,
-      urgent: null,
-      progress: getTaskProgress([]),
-      tasks: [],
-    });
-  }
-
+  // 답이 없어도 AI 분석·기관 직접 추가로 만든 할 일은 함께 돌려줘요 (Q-03).
   const { data: rows, error: tasksError } = await supabase
     .from("user_tasks")
     .select("id, title, institution_id, institution_name, due_date, done, source, needs_expert")
@@ -76,6 +67,16 @@ export const GET = withApiErrors(async () => {
         dDay: firstDueTask.dDay,
       }
     : null;
+
+  if (!answer) {
+    return ok<HomeResponse>({
+      hasAnswers: false,
+      answers: null,
+      urgent,
+      progress: getTaskProgress(tasks),
+      tasks,
+    });
+  }
 
   return ok<HomeResponse>({
     hasAnswers: true,

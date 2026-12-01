@@ -62,7 +62,7 @@
   ]
 }
 ```
-- 답이 없으면 `{ "hasAnswers": false, "answers": null, "urgent": null, "progress": { "done": 0, "total": 0, "percent": 0 }, "tasks": [] }`
+- 답이 없으면 `hasAnswers: false`, `answers: null`. 질문 전에 AI 분석·기관 직접 추가로 만든 할 일이 있으면 tasks·progress·urgent에 그대로 담고, 없으면 `{ "hasAnswers": false, "answers": null, "urgent": null, "progress": { "done": 0, "total": 0, "percent": 0 }, "tasks": [] }`.
 - tasks 정렬: 완료 안 된 것 먼저, 그 안에서 기한 가까운 순(기한 없는 것은 뒤).
 - `urgent`: 완료 안 됐고 기한이 있는 할 일 중 가장 가까운 것. 없으면 null.
 
