@@ -60,9 +60,10 @@ export type HomeResponse =
   | {
       hasAnswers: false;
       answers: null;
-      urgent: null;
+      // 질문 전에도 AI 분석·기관 직접 추가로 만든 할 일은 보여줘요 (Q-03).
+      urgent: UrgentTask | null;
       progress: Progress;
-      tasks: [];
+      tasks: Task[];
     };
 
 export type TaskUpdateRequest = { done: boolean };

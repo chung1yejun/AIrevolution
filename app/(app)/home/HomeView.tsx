@@ -57,7 +57,7 @@ export default function HomeView() {
   /** 할 일 목록을 바꾸고, 진행률을 따로 받지 않았으면 목록으로 다시 계산해요. */
   const updateTasks = useCallback((id: string, done: boolean, progress?: Progress) => {
     setState((prev) => {
-      if (prev.status !== "ready" || !prev.data.hasAnswers) return prev;
+      if (prev.status !== "ready") return prev;
       const tasks = setDone(prev.data.tasks, id, done);
       return {
         status: "ready",
@@ -106,7 +106,7 @@ export default function HomeView() {
   if (state.status === "error") return <ErrorState message={state.message} onRetry={load} />;
 
   const { data } = state;
-  if (!data.hasAnswers) {
+  if (!data.hasAnswers && data.tasks.length === 0) {
     return (
       <EmptyState
         message="몇 가지 질문에 답하면 할 일을 만들어 드려요"
@@ -118,6 +118,13 @@ export default function HomeView() {
 
   return (
     <div className="grid gap-10">
+      {!data.hasAnswers && (
+        <EmptyState
+          message="질문에 답하면 기한이 있는 할 일을 함께 만들어 드려요"
+          actionLabel="질문에 답하기"
+          onAction={() => router.push("/onboarding")}
+        />
+      )}
       <HomeSummary urgent={data.urgent} progress={data.progress} />
 
       <section aria-labelledby="task-title">
@@ -142,9 +149,11 @@ export default function HomeView() {
 
       <div className="grid gap-3">
         <Button onClick={() => router.push("/analysis")}>AI로 놓친 기관 찾기</Button>
-        <Button variant="secondary" onClick={() => router.push("/onboarding?edit=1")}>
-          답변 수정
-        </Button>
+        {data.hasAnswers && (
+          <Button variant="secondary" onClick={() => router.push("/onboarding?edit=1")}>
+            답변 수정
+          </Button>
+        )}
       </div>
     </div>
   );
