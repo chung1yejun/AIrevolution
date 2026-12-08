@@ -52,7 +52,7 @@
 
 ## 7. 준비 서류 `/documents` (기능 5 · 김수아)
 - 서류별 카드: 서류 이름, 필요 부수, 발급처, 쓰이는 기관, 발급 체크.
-- '기관 직접 추가' 버튼: 목록(`GET /api/institutions`)에서 골라 할 일로 추가(`POST /api/analysis/apply`).
+- '기관 직접 추가' 버튼: 목록(`GET /api/institutions`)에서 골라 할 일로 추가(`POST /api/analysis/apply`). 보조 기능이라 서류 목록 맨 아래에 "목록에 없는 기관이 있나요? (예: 통신사)" 설명과 함께 두고, 서류가 없을 때는 빈 상태 카드의 세 번째 선택지('질문에 답하기', 'AI로 기관 찾기' 다음)로 둔다. 추가 후 "N개 추가, N개는 이미 있어요" 안내는 화면 위쪽에 보여준다.
 - 빈 상태: 할 일이 없으면 질문·AI 분석으로 안내.
 - API: `GET /api/documents`, `PATCH /api/documents/[id]`.
 
