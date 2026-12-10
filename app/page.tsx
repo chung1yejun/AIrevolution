@@ -80,6 +80,10 @@ export default async function Page({ searchParams }: PageProps<"/">) {
           <Link href="/about" className="lp-link">
             이용 안내
           </Link>
+          <span aria-hidden className="lp-link-sep">·</span>
+          <Link href="/guide" className="lp-link">
+            가이드 보기
+          </Link>
         </nav>
       </div>
     </main>

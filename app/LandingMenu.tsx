@@ -61,6 +61,15 @@ export default function LandingMenu() {
                 이용 안내
               </Link>
             </li>
+            <li>
+              <Link
+                href="/guide"
+                className="lp-menu-item"
+                onClick={() => setOpen(false)}
+              >
+                가이드 보기
+              </Link>
+            </li>
           </ul>
         </>
       )}

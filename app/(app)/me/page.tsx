@@ -7,6 +7,7 @@ import MeActions from "./MeActions";
 
 // 파트너용 화면은 첫 화면에서 빼고 여기에만 둬요 (Q-10). 주소는 지금처럼 로그인 없이 열려요.
 const LINKS = [
+  { href: "/guide", label: "가이드 보기" },
   { href: "/about", label: "이용 안내 보기" },
   { href: "/partner", label: "파트너용 화면 보기" },
 ] as const;
