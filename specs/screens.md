@@ -48,7 +48,8 @@
 ## 6. AI 분석 `/analysis` (기능 4 · 김수아)
 - 단계: ① 샘플 조회 결과 불러오기(원문 미리보기, '샘플' 표시) ② 이름·주민번호 가리기 결과 미리보기 ③ '분석하기' → 분석 중(최대 20초) ④ 결과 카드(기관명, 종류, 건수, 'AI 생성' 표시, 원본 대조 안내) ⑤ 체크한 기관을 '할 일에 추가' → 홈.
 - 실패 시: 예비 결과를 보여주고 "예비 결과를 보여드려요" 안내. 하루 5회 초과 시 안내.
-- API: `POST /api/analysis`, `POST /api/analysis/apply`.
+- 결과 카드의 '할 일 보기'(Q-12): 펼치면 추가했을 때 생길 할 일 이름(`lib/rules.ts`의 `institutionTaskTitle`, 서버와 같은 규칙)과, 등록된 기관이면 필요 서류·신청 방법(`GET /api/institutions/[id]`, 펼칠 때만 불러옴)을 보여준다. 등록되지 않은 기관은 "기관에 직접 확인" 안내.
+- API: `POST /api/analysis`, `POST /api/analysis/apply`, `GET /api/institutions/[id]`(할 일 보기).
 
 ## 7. 준비 서류 `/documents` (기능 5 · 김수아)
 - 서류별 카드: 서류 이름, 필요 부수, 발급처, 쓰이는 기관, 발급 체크.

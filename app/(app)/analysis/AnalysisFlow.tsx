@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { Button, Card, Checkbox, EmptyState, ErrorState, Loading, ProgressBar, Tag } from "@/components/ui";
 import { maskText } from "@/lib/mask";
 import { INQUIRY_RESULT_SAMPLE } from "@/lib/samples/inquiry-result";
+import { InstitutionPreview } from "./InstitutionPreview";
 import type { AnalysisApplyRequest, AnalysisApplyResponse, AnalysisResponse, InstitutionType } from "@/lib/types";
 
 const maskedText = maskText(INQUIRY_RESULT_SAMPLE);
@@ -189,6 +190,7 @@ export function AnalysisFlow() {
                         setSelected((current) => current.map((value, i) => i === index ? checked : value));
                       }}
                     />
+                    <InstitutionPreview item={item} />
                   </Card>
                 ))}
               </div>

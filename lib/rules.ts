@@ -1,4 +1,20 @@
-import type { Answers } from "./types";
+import type { Answers, InstitutionType } from "./types";
+
+/** AI 분석·직접 추가로 생기는 기관별 할 일 이름. 서버(추가)와 화면(미리 보기)이 함께 써요 (Q-12). */
+export function institutionTaskTitle(type: InstitutionType, name: string): string {
+  switch (type) {
+    case "bank":
+      return `${name} 계좌 해지·예금 상속 신청`;
+    case "insurance":
+      return `${name} 보험금 청구·계약 해지`;
+    case "telecom":
+      return `${name} 휴대폰 해지·명의변경`;
+    case "car":
+      return "자동차 상속 이전등록";
+    case "public":
+      return `${name} 처리`;
+  }
+}
 
 export type RuleTask = {
   ruleKey: string;
