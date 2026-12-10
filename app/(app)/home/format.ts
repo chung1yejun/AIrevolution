@@ -1,10 +1,10 @@
 // 홈 화면에서 쓰는 기한 표시 (dDay는 API가 한국 시간 오늘 기준으로 계산해 줘요)
 
-/** 82 → "D-82", 0 → "D-Day", 음수 → "기한 지남" */
+/** 82 → "D-82", 0 → "D-Day", -3 → "3일 지났어요" */
 export function dDayLabel(dDay: number): string {
   if (dDay > 0) return `D-${dDay}`;
   if (dDay === 0) return "D-Day";
-  return "기한 지남";
+  return `${-dDay}일 지났어요`;
 }
 
 /** 30일 이내(지난 것 포함)면 기한 임박 */
