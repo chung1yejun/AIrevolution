@@ -51,13 +51,14 @@ export default function LandingMenu() {
             onClick={() => setOpen(false)}
           />
           <ul id="lp-menu-list" className="lp-menu-list">
+            {/* 파트너용 화면은 일반 이용자에게 보이지 않게 내 정보로 옮겼어요 (Q-10). */}
             <li>
               <Link
-                href="/partner"
+                href="/about"
                 className="lp-menu-item"
                 onClick={() => setOpen(false)}
               >
-                파트너용 화면
+                이용 안내
               </Link>
             </li>
           </ul>
