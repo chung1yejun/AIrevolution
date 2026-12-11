@@ -55,7 +55,10 @@ function DocumentCard({
       </dl>
       <div className="border-t border-[var(--namgim-muted)] pt-2">
         <div className="flex flex-wrap items-center gap-x-3">
+          {/* 밝은 카드 위라서 빈 칸은 흰색, 체크하면 남색 칸에 흰 체크로 보여요 (Q-09).
+              공통 체크박스 색(tokens.css)보다 앞서도록 !를 붙였어요. */}
           <Checkbox
+            className="[&_input]:border-[var(--namgim-navy)]! [&_input]:bg-white! [&_input:checked]:bg-[var(--namgim-navy)]! [&_input:checked]:after:border-white!"
             label="발급했어요"
             aria-label={`${name} 발급 체크`}
             checked={checked}
@@ -147,19 +150,16 @@ export function DocumentsScreen() {
   const checked = documents.filter((document) => document.checked).length;
   const progress = documents.length === 0 ? 0 : checked / documents.length * 100;
 
+  function openPicker() {
+    setSaved(undefined);
+    setPickerOpen(true);
+  }
+
   return (
     <main className="space-y-6 py-6 min-[1280px]:py-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="break-keep font-serif text-2xl leading-[1.4] font-bold">준비 서류</h1>
-          <p className="text-[var(--namgim-muted)] break-keep">필요한 서류와 발급 여부를 한곳에서 확인해요.</p>
-        </div>
-        <Button variant="secondary" className="min-[1280px]:w-auto" disabled={saving.size > 0} onClick={() => {
-          setSaved(undefined);
-          setPickerOpen(true);
-        }}>
-          기관 직접 추가
-        </Button>
+      <header className="space-y-2">
+        <h1 className="break-keep font-serif text-2xl leading-[1.4] font-bold">준비 서류</h1>
+        <p className="text-[var(--namgim-muted)] break-keep">필요한 서류와 발급 여부를 한곳에서 확인해요.</p>
       </header>
 
       {saved && (
@@ -189,26 +189,36 @@ export function DocumentsScreen() {
             <Card className="space-y-4">
               <div className="space-y-1">
                 <h2 className="text-lg font-bold">아직 준비할 서류가 없어요</h2>
-                <p>질문에 답하거나 AI로 기관을 찾아보세요.</p>
+                <p className="break-keep">질문에 답하거나, AI로 찾거나, 기관을 직접 추가해 보세요.</p>
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-3">
                 <Link href="/onboarding" className="namgim-secondary inline-flex min-h-14 items-center justify-center rounded-2xl px-4 font-semibold">질문에 답하기</Link>
                 <Link href="/analysis" className="namgim-secondary inline-flex min-h-14 items-center justify-center rounded-2xl px-4 font-semibold">AI로 기관 찾기</Link>
+                <button type="button" onClick={openPicker} className="namgim-secondary inline-flex min-h-14 items-center justify-center rounded-2xl px-4 font-semibold">기관 직접 추가</button>
               </div>
             </Card>
           ) : (
-            <ul className="grid gap-3 min-[1280px]:grid-cols-2">
-              {documents.map((document) => (
-                <li key={document.id} className="min-w-0">
-                  <DocumentCard
-                    document={document}
-                    saving={saving.has(document.id)}
-                    failedValue={failed[document.id]}
-                    onCheck={(value) => void updateCheck(document.id, value)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="grid gap-3 min-[1280px]:grid-cols-2">
+                {documents.map((document) => (
+                  <li key={document.id} className="min-w-0">
+                    <DocumentCard
+                      document={document}
+                      saving={saving.has(document.id)}
+                      failedValue={failed[document.id]}
+                      onCheck={(value) => void updateCheck(document.id, value)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {/* 직접 추가는 목록에 빠진 기관이 있을 때만 쓰는 보조 기능이라 목록 끝에 둬요 (Q-08). */}
+              <section aria-labelledby="add-institution" className="space-y-3 border-t border-[var(--namgim-muted)] pt-6">
+                <p id="add-institution" className="break-keep">목록에 없는 기관이 있나요? (예: 통신사)</p>
+                <Button variant="secondary" className="min-[1280px]:w-auto" disabled={saving.size > 0} onClick={openPicker}>
+                  기관 직접 추가
+                </Button>
+              </section>
+            </>
           )}
         </>
       )}
