@@ -5,6 +5,13 @@ import { Card } from "@/components/ui";
 import { getUser } from "@/lib/auth-server";
 import MeActions from "./MeActions";
 
+// 파트너용 화면은 첫 화면에서 빼고 여기에만 둬요 (Q-10). 주소는 지금처럼 로그인 없이 열려요.
+const LINKS = [
+  { href: "/guide", label: "가이드 보기" },
+  { href: "/about", label: "이용 안내 보기" },
+  { href: "/partner", label: "파트너용 화면 보기" },
+] as const;
+
 /** 로그인한 구글 이메일. 로그인 정보를 읽는 동안 화면의 나머지는 먼저 보여줘요. */
 async function Email() {
   // 로그인 정보는 요청마다 달라서, 미리 그려 두지 않고 요청 때 읽어요.
@@ -29,13 +36,19 @@ export default function Page() {
 
       <MeActions />
 
-      <nav className="mt-8 border-t border-[var(--namgim-secondary)] pt-4">
-        <Link
-          href="/about"
-          className="inline-flex min-h-11 items-center text-[var(--namgim-muted)] underline underline-offset-4"
-        >
-          이용 안내 보기
-        </Link>
+      <nav aria-label="더 보기" className="mt-8 border-t border-[var(--namgim-secondary)] pt-4">
+        <ul className="grid gap-1">
+          {LINKS.map(({ href, label }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="inline-flex min-h-11 items-center text-[var(--namgim-muted)] underline underline-offset-4"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </main>
   );

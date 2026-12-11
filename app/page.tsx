@@ -81,8 +81,8 @@ export default async function Page({ searchParams }: PageProps<"/">) {
             이용 안내
           </Link>
           <span aria-hidden className="lp-link-sep">·</span>
-          <Link href="/partner" className="lp-link">
-            파트너용 화면
+          <Link href="/guide" className="lp-link">
+            가이드 보기
           </Link>
         </nav>
       </div>
