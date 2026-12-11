@@ -137,7 +137,8 @@ export type AgentsResponse = {
   agents: { id: string; name: string; region: string; cases: number; fee: string; isSample: boolean }[];
 };
 
-export type DelegationResponse = { id: string; status: "신청됨"; createdAt: string };
+export type DelegationStatus = "신청됨" | "접수" | "진행 중" | "완료";
+export type DelegationResponse = { id: string; status: DelegationStatus; createdAt: string };
 export type DelegationsResponse = {
   delegations: (DelegationResponse & { agentName: string; tasks: string[] })[];
 };

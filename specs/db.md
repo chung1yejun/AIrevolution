@@ -7,7 +7,7 @@
 - 이용자 기록 테이블은 모두 `user_id uuid not null references auth.users(id) on delete cascade` → 탈퇴(계정 삭제)하면 기록이 함께 지워진다.
 - 모든 테이블 RLS를 켠다. 이용자 기록은 본인 행만(`auth.uid() = user_id`), 기준 데이터는 로그인한 사람(authenticated) 읽기만.
 - 서버 API는 로그인한 사용자의 세션으로 DB를 부른다(RLS 적용). service role 키는 탈퇴(K11)에서만 쓴다.
-- SQL 파일 위치: `supabase/migrations/001_tables.sql`, `002_rls.sql`, `003_triggers.sql`, `004_partner_stats.sql`, `supabase/seed.sql`.
+- SQL 파일 위치: `supabase/migrations/001_tables.sql`, `002_rls.sql`, `003_triggers.sql`, `004_partner_stats.sql`, `supabase/migrations/008_delegation_status.sql`, `supabase/seed.sql`.
 
 ## 1. 이용자 기록
 ### profiles
@@ -69,8 +69,10 @@
 | user_id | uuid FK | |
 | agent_id | uuid references agents(id) | |
 | task_ids | uuid[] not null | 맡긴 할 일 |
-| status | text not null default '신청됨' | 신청됨 (샘플이라 바뀌지 않음) |
+| status | text not null default '신청됨' | 신청됨 → 접수 → 진행 중 → 완료 |
 | created_at | timestamptz default now() | |
+
+- 시연 때는 테스트 신청의 상태를 Supabase Table Editor에서 변경한다. 앱에서는 상태를 조회한다.
 
 ### ai_usage
 | 칸 | 자료형 | 설명 |
