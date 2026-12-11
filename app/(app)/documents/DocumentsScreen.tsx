@@ -55,7 +55,10 @@ function DocumentCard({
       </dl>
       <div className="border-t border-[var(--namgim-muted)] pt-2">
         <div className="flex flex-wrap items-center gap-x-3">
+          {/* 밝은 카드 위라서 빈 칸은 흰색, 체크하면 남색 칸에 흰 체크로 보여요 (Q-09).
+              공통 체크박스 색(tokens.css)보다 앞서도록 !를 붙였어요. */}
           <Checkbox
+            className="[&_input]:border-[var(--namgim-navy)]! [&_input]:bg-white! [&_input:checked]:bg-[var(--namgim-navy)]! [&_input:checked]:after:border-white!"
             label="발급했어요"
             aria-label={`${name} 발급 체크`}
             checked={checked}
