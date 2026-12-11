@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { fail, ok, readJson, withApiErrors } from "@/lib/api";
 import { requireUser } from "@/lib/auth-server";
-import { carDueDate } from "@/lib/rules";
+import { carDueDate, institutionTaskTitle } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/server";
 import type { AnalysisApplyResponse, InstitutionType } from "@/lib/types";
 
@@ -22,14 +22,6 @@ type Institution = {
   name: string;
   type: InstitutionType | null;
   needs_expert: boolean | null;
-};
-
-const taskTitles: Record<InstitutionType, (name: string) => string> = {
-  bank: (name) => `${name} 계좌 해지·예금 상속 신청`,
-  insurance: (name) => `${name} 보험금 청구·계약 해지`,
-  telecom: (name) => `${name} 휴대폰 해지·명의변경`,
-  car: () => "자동차 상속 이전등록",
-  public: (name) => `${name} 처리`,
 };
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -124,7 +116,7 @@ async function insertTasks(client: Client, userId: string, input: ApplyInput) {
     const institutionName = institution?.name ?? name;
     const institutionType = institution?.type ?? type;
     return {
-      title: taskTitles[institutionType](institutionName),
+      title: institutionTaskTitle(institutionType, institutionName),
       institutionId: institution?.id ?? null,
       institutionName,
       institutionType,
