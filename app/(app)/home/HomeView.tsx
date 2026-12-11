@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, EmptyState, ErrorState, Loading } from "@/components/ui";
 import type { HomeResponse, Progress, TaskUpdateResponse } from "@/lib/types";
 import HomeSummary from "./HomeSummary";
+import { isOverdue } from "./overdue";
 import TaskList from "./TaskList";
 import { countProgress, findUrgent, setDone, sortTasks } from "./tasks";
 
@@ -106,6 +107,9 @@ export default function HomeView() {
   if (state.status === "error") return <ErrorState message={state.message} onRetry={load} />;
 
   const { data } = state;
+  const sorted = sortTasks(data.tasks);
+  const overdue = sorted.filter(isOverdue);
+  const others = sorted.filter((task) => !isOverdue(task));
   if (!data.hasAnswers && data.tasks.length === 0) {
     return (
       <EmptyState
@@ -127,6 +131,16 @@ export default function HomeView() {
       )}
       <HomeSummary urgent={data.urgent} progress={data.progress} />
 
+      {overdue.length > 0 && (
+        <section aria-labelledby="overdue-title" className="rounded-2xl border-2 border-warn px-4 pt-4 pb-1">
+          <h2 id="overdue-title" className="text-[18px] font-bold text-warn">
+            기한이 지났어요 ({overdue.length}개)
+          </h2>
+          <p className="mt-1 mb-3 break-keep text-[15px]">늦었어도 지금 진행할 수 있어요. 아래 안내를 확인해 주세요.</p>
+          <TaskList tasks={overdue} savingIds={savingIds} onToggle={toggleTask} />
+        </section>
+      )}
+
       <section aria-labelledby="task-title">
         <h2 id="task-title" className="mb-3 text-[18px] font-bold">
           할 일
@@ -136,8 +150,10 @@ export default function HomeView() {
             {saveError}
           </p>
         )}
-        {data.tasks.length > 0 ? (
-          <TaskList tasks={sortTasks(data.tasks)} savingIds={savingIds} onToggle={toggleTask} />
+        {others.length > 0 ? (
+          <TaskList tasks={others} savingIds={savingIds} onToggle={toggleTask} />
+        ) : overdue.length > 0 ? (
+          <p className="text-[15px] text-text-sub">기한이 지난 일 말고는 남은 할 일이 없어요.</p>
         ) : (
           <EmptyState
             message="아직 할 일이 없어요. AI로 놓친 기관을 찾아볼 수 있어요"

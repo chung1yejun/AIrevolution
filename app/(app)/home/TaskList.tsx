@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Checkbox, Tag } from "@/components/ui";
 import type { Task } from "@/lib/types";
 import { dDayLabel, dateLabel, isUrgent } from "./format";
+import { isOverdue, overdueGuide } from "./overdue";
 
 function DueText({ task }: { task: Task }) {
   if (!task.dueDate || task.dDay === null) {
@@ -24,6 +25,11 @@ function TaskBody({ task }: { task: Task }) {
       <p className="mt-1 text-[15px] text-text-sub">
         <DueText task={task} />
       </p>
+      {isOverdue(task) && (
+        <p className="mt-2 rounded-xl bg-warn px-3 py-2 break-keep text-[15px] leading-[1.5] text-warn-ink">
+          {overdueGuide(task.title)}
+        </p>
+      )}
       {task.needsExpert && (
         <div className="mt-2">
           <Tag variant="review" />
