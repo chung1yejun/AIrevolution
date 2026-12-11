@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Checkbox, EmptyState, ErrorState, Loading, Tag } from "@/components/ui";
-import type { AgentsResponse, DelegationResponse, DelegationsResponse, HomeResponse, Task } from "@/lib/types";
+import { Button, Checkbox, EmptyState, ErrorState, Loading, ProgressBar, Tag } from "@/components/ui";
+import type { AgentsResponse, DelegationResponse, DelegationsResponse, DelegationStatus, HomeResponse, Task } from "@/lib/types";
 
 type ScreenData = {
   tasks: Task[];
@@ -31,6 +31,7 @@ async function loadData(signal: AbortSignal): Promise<ScreenData> {
   return { tasks, agents, history: history.delegations };
 }
 
+const delegationStages: readonly DelegationStatus[] = ["신청됨", "접수", "진행 중", "완료"];
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" });
 
 export default function DelegatePage() {
@@ -135,13 +136,24 @@ export default function DelegatePage() {
             <p role="status">{notice}</p>
             {!data.history.length && <p className="text-text-sub">아직 신청한 내역이 없어요.</p>}
             <ul className="divide-y divide-border">
-              {data.history.map(entry => (
-                <li key={entry.id} className="space-y-1 py-4">
-                  <p className="font-semibold">{entry.agentName} · {entry.status}</p>
-                  <p>{entry.tasks.join(", ")}</p>
-                  <time className="text-sm text-text-sub" dateTime={entry.createdAt}>{dateFormat.format(new Date(entry.createdAt))}</time>
-                </li>
-              ))}
+              {data.history.map(entry => {
+                const stage = delegationStages.indexOf(entry.status) + 1;
+                return (
+                  <li key={entry.id} className="space-y-1 py-4">
+                    <p className="font-semibold">{entry.agentName} · {entry.status}</p>
+                    <p>{entry.tasks.join(", ")}</p>
+                    <time className="text-sm text-text-sub" dateTime={entry.createdAt}>{dateFormat.format(new Date(entry.createdAt))}</time>
+                    {stage > 0 && (
+                      <div className="pt-2">
+                        <ProgressBar
+                          value={100 * stage / delegationStages.length}
+                          label={`${stage} / ${delegationStages.length}단계`}
+                        />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         </>}
