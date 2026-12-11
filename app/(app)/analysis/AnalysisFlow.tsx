@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Button, Card, Checkbox, EmptyState, ErrorState, Loading, ProgressBar, Tag } from "@/components/ui";
 import { maskText } from "@/lib/mask";
@@ -54,6 +55,7 @@ function SampleCard({ title, text }: { title: string; text: string }) {
 }
 
 export function AnalysisFlow() {
+  const router = useRouter();
   const [stage, setStage] = useState<Stage>("sample");
   const [result, setResult] = useState<AnalysisResponse>();
   const [selected, setSelected] = useState<boolean[]>([]);
@@ -164,8 +166,17 @@ export function AnalysisFlow() {
                 예비 결과를 보여드려요.
               </p>
             )}
+            {result.alreadyAdded > 0 && result.items.length > 0 && (
+              <p role="status">이미 추가한 {result.alreadyAdded}곳은 뺐어요.</p>
+            )}
           </div>
-          {result.items.length === 0 ? (
+          {result.items.length === 0 && result.alreadyAdded > 0 ? (
+            <EmptyState
+              message="찾은 기관을 모두 이미 추가했어요."
+              actionLabel="홈으로 가기"
+              onAction={() => router.push("/home")}
+            />
+          ) : result.items.length === 0 ? (
             <EmptyState
               message="조회 결과에서 찾은 기관이 없어요."
               actionLabel="샘플 다시 보기"

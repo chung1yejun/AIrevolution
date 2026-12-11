@@ -88,6 +88,7 @@ export type AnalysisFallbackReason = "timeout" | "invalid" | "limit" | "no_key" 
 
 export type AnalysisResponse = {
   items: AnalysisItem[];
+  alreadyAdded: number;
   remaining: number;
 } & (
   | { source: "ai"; reason: null }

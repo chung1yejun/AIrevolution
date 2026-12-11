@@ -3,9 +3,10 @@ import { fail, ok, readJson, withApiErrors } from "@/lib/api";
 import { requireUser } from "@/lib/auth-server";
 import { extractInstitutions, InvalidFormatError, NoKeyError } from "@/lib/claude";
 import { maskText } from "@/lib/mask";
+import { institutionTaskTitle } from "@/lib/rules";
 import { FALLBACK_ANALYSIS } from "@/lib/samples/fallback-analysis";
 import { createClient } from "@/lib/supabase/server";
-import type { AnalysisFallbackReason, AnalysisResponse } from "@/lib/types";
+import type { AnalysisFallbackReason, AnalysisItem, AnalysisResponse } from "@/lib/types";
 
 import { dailyLimit, getUsage, reserveUsage } from "./usage";
 
@@ -13,12 +14,34 @@ const maxTextLength = 20_000;
 const timeoutMs = 20_000;
 const residentNumber = /(?<!\d)(?:\d{6}[^\S\r\n]*-[^\S\r\n]*\d{7}|\d{13})(?!\d)/;
 
+type Client = Awaited<ReturnType<typeof createClient>>;
+
 function fallback(reason: AnalysisFallbackReason, remaining: number): AnalysisResponse {
-  return { source: "fallback", reason, items: FALLBACK_ANALYSIS.items, remaining };
+  return { source: "fallback", reason, items: FALLBACK_ANALYSIS.items, alreadyAdded: 0, remaining };
+}
+
+// Same rule as POST /api/analysis/apply: a linked institution counts as added
+// when an ai/manual task has its id, an unlinked one when its title exists.
+async function removeAdded(client: Client, userId: string, items: AnalysisItem[]) {
+  if (!items.length) return items;
+  const { data, error } = await client
+    .from("user_tasks")
+    .select("institution_id, title, source")
+    .eq("user_id", userId);
+  if (error) throw error;
+
+  const addedIds = new Set(data
+    .filter(({ source }) => source === "ai" || source === "manual")
+    .flatMap(({ institution_id }) => institution_id ? [institution_id] : []));
+  const titles = new Set(data.map(({ title }) => title));
+
+  return items.filter((item) => item.institutionId
+    ? !addedIds.has(item.institutionId)
+    : !titles.has(institutionTaskTitle(item.type, item.name)));
 }
 
 async function analyze(
-  client: Awaited<ReturnType<typeof createClient>>,
+  client: Client,
   userId: string,
   maskedText: string,
 ): Promise<AnalysisResponse> {
@@ -36,7 +59,7 @@ async function analyze(
   const signal = AbortSignal.timeout(timeoutMs);
   try {
     const items = await extractInstitutions(maskText(maskedText), signal);
-    return { source: "ai", reason: null, items, remaining: reservedRemaining };
+    return { source: "ai", reason: null, items, alreadyAdded: 0, remaining: reservedRemaining };
   } catch (error) {
     if (signal.aborted) return fallback("timeout", reservedRemaining);
     if (error instanceof InvalidFormatError) return fallback("invalid", reservedRemaining);
@@ -88,7 +111,14 @@ export const POST = withApiErrors(
     });
 
     if (error) throw error;
-    return ok<AnalysisResponse>({ ...result, items });
+
+    // analyses keeps everything that was found; the user only sees what is new.
+    const newItems = await removeAdded(supabase, user.id, items);
+    return ok<AnalysisResponse>({
+      ...result,
+      items: newItems,
+      alreadyAdded: items.length - newItems.length,
+    });
   },
   "분석 결과를 처리하지 못했어요. 다시 시도해 주세요.",
 );

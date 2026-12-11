@@ -88,6 +88,7 @@
     { "name": "든든생명", "type": "insurance", "count": 1, "institutionId": "i-dundun" },
     { "name": "차량등록사업소", "type": "car", "count": 1, "institutionId": "i-car" }
   ],
+  "alreadyAdded": 0,
   "remaining": 4
 }
 ```
@@ -96,7 +97,8 @@
 - **돈이 드는 호출**: 이 API만 Claude(유료)를 부른다. AI 코딩 도구는 이 API나 `lib/claude.ts`로 실제 Claude를 부르는 테스트를 하기 전에 사용자에게 먼저 묻는다(CLAUDE.md 7장 10번).
 - 실패해도 항상 200과 예비 결과를 돌려준다(화면이 멈추지 않게). 빈 텍스트만 400.
 - `institutionId`: institutions의 name과 같으면 그 id, 없으면 null.
-- 저장: analyses에 items와 used_fallback만(원문 저장 금지). ai_usage 1 증가(limit일 때는 증가 안 함).
+- `alreadyAdded`(Q-13): 이미 할 일로 추가한 기관은 `items`에서 빼고 뺀 개수를 돌려준다. 판단은 `/api/analysis/apply`의 '건너뛰기'와 같다: `institutionId`가 있으면 같은 기관의 ai·manual 할 일, 없으면 같은 제목(`institutionTaskTitle`)의 할 일이 있으면 뺀다.
+- 저장: analyses에 items와 used_fallback만(원문 저장 금지). items는 빼기 전 전체 결과를 저장한다. ai_usage 1 증가(limit일 때는 증가 안 함).
 
 ### POST /api/analysis/apply
 요청 (AI 결과에서 확인한 것 또는 '기관 직접 추가'에서 고른 것)
